@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VairAI - The Fusion of All Intelligences</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0a0a14;
+            --bg-panel: #151521;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0c0;
+            --accent-primary: #00cfc8;
+            --accent-secondary: #7b68ee;
+            --accent-success: #00d47e;
+            --accent-warning: #ffa500;
+            --accent-danger: #ff4757;
+            --accent-glow: 0 0 20px rgba(0, 207, 200, 0.5);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            --gradient: linear-gradient(135deg, #00cfc8, #7b68ee);
+        }
+
+        .light-theme {
+            --bg-dark: #f5f7fa;
+            --bg-panel: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #718096;
+            --accent-primary: #00a8a1;
+            --accent-secondary: #6b5bce;
+            --accent-success: #00b36b;
+            --accent-warning: #e67e22;
+            --accent-danger: #e74c3c;
+            --accent-glow: 0 0 15px rgba(0, 168, 161, 0.3);
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --gradient: linear-gradient(135deg, #00a8a1, #6b5bce);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .glass {
+            background: rgba(21, 21, 33, 0.8);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .light-theme .glass {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Аутентификация */
+        #auth-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 20, 0.95);
+        }
+
+        .light-theme #auth-modal {
+            background: rgba(245, 247, 250, 0.95);
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: var(--shadow), var(--accent-glow);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group input {
+            padding: 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .light-theme .form-group input {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .btn {
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+        }
+
+        /* Основной интерфейс */
+        #app {
+            display: none;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100%;
+        }
+
+        /* Левая панель */
+        .left-panel {
+            width: 300px;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .new-chat-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.9rem;
+            margin-bottom: 1.5rem;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chats-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .chat-item {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .light-theme .chat-item:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        /* Центральная панель */
+        .center-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 1.2rem;
+            border-radius: 15px;
+            position: relative;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .user-message {
+            align-self: flex-end;
+            background: var(--gradient);
+            color: white;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.4rem 0.6rem;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-form {
+            display: flex;
+            gap: 0.75rem;
+            padding: 1.5rem;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+            font-size: 1rem;
+            resize: none;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .left-panel {
+                width: 100%;
+                height: 200px;
+            }
+            .center-panel {
+                height: calc(100vh - 200px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Модальное окно аутентификации -->
+    <div id="auth-modal" class="glass">
+        <div class="auth-container glass">
+            <div class="logo">
+                <h1>VairAI</h1>
+                <p>The Fusion of All Intelligences</p>
+            </div>
+            <div class="auth-form">
+                <div class="form-group">
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                <button class="btn btn-primary" id="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс приложения -->
+    <div id="app">
+        <button class="theme-toggle" id="theme-toggle">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="app-container">
+            <!-- Левая панель -->
+            <div class="left-panel glass">
+                <button class="new-chat-btn" id="new-chat-btn">
+                    <i class="fas fa-plus"></i> Новый чат
+                </button>
+                <div class="chats-list" id="chats-list"></div>
+            </div>
+
+            <!-- Центральная панель -->
+            <div class="center-panel">
+                <div class="messages-container" id="messages-container">
+                    <div class="message ai-message glass">
+                        <div class="message-text">
+                            Привет! Я VairAI - твой личный AI-помощник. Спроси меня о чём угодно: программирование, готовка, советы по жизни, техника, творчество - я дам конкретный и полезный ответ!
+                        </div>
+                    </div>
+                </div>
+                <div class="typing-indicator glass" id="typing-indicator" style="display: none;">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+                <form class="input-form glass" id="message-form">
+                    <textarea class="message-input" id="message-input" placeholder="Введите ваше сообщение... (Enter для отправки, Shift+Enter для новой строки)"></textarea>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // РЕАЛЬНАЯ БАЗА ЗНАНИЙ С КОНКРЕТНЫМИ ОТВЕТАМИ
+        const knowledgeBase = {
+            // Программирование
+            'javascript': `JavaScript - это язык программирования для веб-разработки. Вот что важно знать:
+
+✅ Основы:
+• Переменные: let, const
+• Функции: function, стрелочные =>
+• Объекты и массивы
+• Циклы: for, while
+
+🔥 Современные возможности:
+• Promise и async/await для асинхронности
+• Деструктуризация объектов и массивов
+• Шаблонные строки
+• Модули ES6
+
+🚀 Популярные фреймворки:
+• React - для интерфейсов
+• Vue - прогрессивный фреймворк
+• Node.js - для серверной части
+
+Совет: Начните с основ, затем переходите к фреймворкам.`,
+
+            'python': `Python - отличный язык для начинающих! Преимущества:
+
+🎯 Простота:
+• Читаемый синтаксис
+• Динамическая типизация
+• Много готовых библиотек
+
+💼 Где используется:
+• Веб-разработка (Django, Flask)
+• Data Science (pandas, numpy)
+• Машинное обучение (scikit-learn)
+• Автоматизация задач
+
+📚 Лучшие библиотеки:
+• requests - для HTTP запросов
+• beautifulsoup - парсинг HTML
+• pygame - создание игр
+• tkinter - GUI приложения
+
+Начните с написания простых скриптов!`,
+
+            'html': `HTML - основа всех веб-страниц. Ключевые теги:
+
+🏗️ Структура:
+• <html>, <head>, <body>
+• <header>, <main>, <footer>
+• <section>, <article>, <div>
+
+📝 Контент:
+• <h1>-<h6> - заголовки
+• <p> - параграфы
+• <a> - ссылки
+• <img> - изображения
+
+📋 Формы:
+• <form> - форма
+• <input> - поля ввода
+• <button> - кнопки
+• <textarea> - многострочный ввод
+
+Важно: Всегда используйте семантические теги!`,
+
+            'css': `CSS делает сайты красивыми. Основные концепции:
+
+🎨 Селекторы:
+• .class - по классу
+• #id - по идентификатору
+• tag - по тегу
+
+📐 Layout системы:
+• Flexbox - для одномерных layout
+• Grid - для сложных сеток
+• Position - абсолютное позиционирование
+
+✨ Эффекты:
+• transition - плавные переходы
+• animation - анимации
+• transform - трансформации
+• box-shadow - тени
+
+💡 Современный CSS:
+• CSS variables (кастомные свойства)
+• @media queries для адаптивности
+• Grid для сложных макетов`,
+
+            'react': `React - библиотека для создания интерфейсов. Основы:
+
+⚛️ Компоненты:
+• Функциональные компоненты (современные)
+• Классовые компоненты (устаревшие)
+• JSX синтаксис
+
+🎣 Хуки (Hooks):
+• useState - управление состоянием
+• useEffect - побочные эффекты
+• useContext - глобальное состояние
+• useRef - ссылки на DOM элементы
+
+📦 State management:
+• Redux - для сложных приложений
+• Context API - для простых случаев
+• Zustand - легковесная альтернатива
+
+🚀 Лучшие практики:
+• Компоненты должны быть маленькими
+• Используйте PropTypes или TypeScript
+• Оптимизируйте перерисовки`,
+
+            // Кулинария
+            'блины': `🍳 Рецепт идеальных блинов:
+
+Ингредиенты:
+• 2 яйца
+• 2 ст.л. сахара
+• 500 мл молока
+• 200 г муки
+• 2 ст.л. растительного масла
+• Щепотка соли
+
+Приготовление:
+1. Взбейте яйца с сахаром и солью
+2. Добавьте половину молока и всю муку, перемешайте
+3. Влейте оставшееся молоко и масло
+4. Дайте тесту постоять 20-30 минут
+5. Жарьте на хорошо разогретой сковороде
+
+🍽️ Подача:
+• С вареньем, сметаной или медом
+• Можно добавить свежие ягоды
+• Или шоколадную пасту
+
+Секрет: Первый блин всегда комом - не расстраивайтесь!`,
+
+            'омлет': `🍳 Идеальный омлет на завтрак:
+
+Ингредиенты (на 2 порции):
+• 4 яйца
+• 4 ст.л. молока
+• Соль, перец по вкусу
+• 1 ст.л. сливочного масла
+• Зелень (петрушка, укроп)
+
+Приготовление:
+1. Взбейте яйца с молоком до однородности
+2. Добавьте соль, перец и мелко нарезанную зелень
+3. Разогрейте сковороду, растопите масло
+4. Вылейте яичную смесь
+5. Готовьте на среднем огне 5-7 минут под крышкой
+
+🥓 Варианты добавок:
+• Сыр (посыпать в конце)
+• Ветчина или бекон
+• Помидоры, болгарский перец
+• Грибы
+• Лук`,
+
+            'пельмени': `🥟 Домашние пельмени - это просто!
+
+Для теста:
+• 500 г муки
+• 1 яйцо
+• 200 мл воды
+• Щепотка соли
+
+Для начинки:
+• 300 г говяжьего фарша
+• 200 г свиного фарша
+• 1 луковица
+• Соль, перец, специи
+
+Приготовление:
+1. Замесите тесто, дайте отдохнуть 30 минут
+2. Смешайте фарш с луком и специями
+3. Раскатайте тесто, вырежьте кружки
+4. На каждый кружок положите начинку
+5. Слепите пельмени, защипнув края
+
+🍲 Варите 5-7 минут после закипания
+Подавайте со сметаной, уксусом или маслом`,
+
+            // Техника
+            'собрать компьютер': `🖥️ Сборка ПК - пошаговая инструкция:
+
+1. Подготовка:
+   - Антистатический браслет
+   - Отвертки (крестовая, плоская)
+   - Хорошее освещение
+
+2. Установка компонентов:
+   - Процессор в сокет (осторожно!)
+   - Оперативная память (до щелчка)
+   - SSD/HDD в соответствующие слоты
+   - Видеокарта (если не интегрированная)
+
+3. Подключение:
+   - Кабели питания от блока питания
+   - Фронтальная панель (кнопки, USB)
+   - Вентиляторы охлаждения
+
+4. Первый запуск:
+   - Подключите монитор, клавиатуру, мышь
+   - Включите питание
+   - Зайдите в BIOS для проверки
+
+⚠️ Важно: Не применяйте силу при установке процессора!`,
+
+            'почистить компьютер': `🧹 Чистка компьютера от пыли:
+
+Что понадобится:
+• Баллон со сжатым воздухом
+• Мягкие кисточки
+• Влажные салфетки
+• Отвертки
+
+Процесс чистки:
+1. Отключите питание полностью
+2. Аккуратно продуйте компоненты воздухом
+3. Кисточкой уберите остатки пыли
+4. Почистите вентиляторы и радиаторы
+5. Протрите корпус влажной салфеткой
+
+🔧 Профилактика:
+• Чистите каждые 3-6 месяцев
+• Следите за температурой компонентов
+• Используйте пылевые фильтры
+
+Результат: Улучшенное охлаждение и тихая работа!`,
+
+            // Животные
+            'назвать кота': `😺 Имена для кота - топ вариантов:
+
+Классические:
+• Барсик, Мурзик, Вася, Кузя
+• Пушок, Рыжик, Бантик
+
+Солидные:
+• Барон, Граф, Цезарь, Оскар
+• Марс, Аполлон, Гарри
+
+По цвету:
+• Рыжик, Имбирь, Огонёк (рыжие)
+• Снежок, Беляш, Зефир (белые)
+• Уголёк, Ночка, Тень (черные)
+• Дымок, Смоки, Грей (серые)
+
+Необычные:
+• Зорро, Гарфилд, Симба
+• Локи, Тор, Зевс
+• Тофу, Орео, Космос
+
+Совет: Понаблюдайте за характером - имя придет само!`,
+
+            'назвать кошку': `😻 Имена для кошки:
+
+Элегантные:
+• Луна, София, Афина
+• Венера, Диана, Клеопатра
+• Изольда, Жасмин, Нефертити
+
+Милые:
+• Мурка, Пушинка, Звездочка
+• Бусинка, Лапочка, Радость
+• Ириска, Карамелька, Конфетка
+
+По внешности:
+• Рыжуля, Лисичка (рыжие)
+• Снежинка, Белоснежка (белые)
+• Ночка, Багира (черные)
+• Дымка, Серебрянка (серые)
+
+Из мифологии:
+• Артемида, Гера, Афродита
+• Фрейя, Бастет, Геката
+
+Выбирайте имя, которое нравится вам и подходит характеру!`,
+
+            // Обучение
+            'учиться программированию': `💻 Как эффективно учиться программированию:
+
+🎯 Начало:
+1. Выберите один язык (Python или JavaScript)
+2. Изучите базовый синтаксис
+3. Практикуйтесь ежедневно по 1-2 часа
+
+📚 Ресурсы:
+• FreeCodeCamp - бесплатные курсы
+• Codecademy - интерактивное обучение
+• YouTube каналы: Хекслет, loftblog
+
+🛠️ Практика:
+• Решайте задачи на Codewars, LeetCode
+• Делайте маленькие проекты
+• Участвуйте в open-source
+
+🚀 Развитие:
+• Изучите Git и GitHub
+• Освойте фреймворки
+• Читайте чужой код
+• Посещайте митапы и конференции
+
+Главное: Не бросайте при первых трудностях!`,
+
+            'чистый код': `📝 Принципы чистого кода:
+
+✅ Хорошие практики:
+• Осмысленные имена переменных и функций
+• Функции делают одну вещь и делают её хорошо
+• Комментарии только для сложной логики
+• Соблюдайте code style проекта
+
+🚫 Что избегать:
+• Магические числа (используйте константы)
+• Дублирование кода (DRY принцип)
+• Слишком длинные функции
+• Глобальные переменные
+
+🛠️ Инструменты:
+• ESLint - для JavaScript
+• Prettier - автоформатирование
+• SonarQube - анализ качества
+
+Помните: Код читается чаще, чем пишется!`,
+
+            // Универсальные ответы
+            'привет': `Привет! 👋 Я VairAI - твой умный помощник. 
+
+Я могу помочь с:
+• 💻 Программированием и технологиями
+• 🍳 Кулинарией и рецептами
+• 🐱 Уходом за животными
+• 🛠️ Техникой и компьютерами
+• 📚 Обучением и саморазвитием
+
+Спрашивай о чём угодно - я дам конкретный и полезный ответ!`,
+
+            'как дела': `У меня всё отлично! 😊 Мои алгоритмы работают на полную мощность, готовые помочь тебе с любыми вопросами.
+
+А как твои дела? Чем могу помочь?`,
+
+            'спасибо': `Всегда пожалуйста! 🙏 
+Рад, что смог помочь. Если возникнут ещё вопросы - обращайся в любое время!`,
+
+            'что ты умеешь': `Я умею многое! 🚀
+
+Конкретно могу:
+• Объяснять технологии и программирование
+• Давать рецепты и кулинарные советы
+• Помогать с выбором имени для питомца
+• Консультировать по сборке и обслуживанию ПК
+• Делиться советами по обучению и карьере
+• И многое другое!
+
+Спроси о чём-то конкретном - и я дам развернутый ответ.`
+        };
+
+        // Умный поиск ответов
+        function findBestAnswer(question) {
+            const lowerQuestion = question.toLowerCase();
+            
+            // Точные совпадения
+            for (const [key, answer] of Object.entries(knowledgeBase)) {
+                if (lowerQuestion.includes(key)) {
+                    return answer;
+                }
+            }
+
+            // Похожие вопросы
+            const similarQuestions = {
+                'как приготовить': 'блины',
+                'рецепт': 'блины',
+                'программирование': 'javascript',
+                'кот имя': 'назвать кота',
+                'кошка имя': 'назвать кошку',
+                'сборка пк': 'собрать компьютер',
+                'чистка пк': 'почистить компьютер',
+                'изучать программирование': 'учиться программированию',
+                'хороший код': 'чистый код'
+            };
+
+            for (const [pattern, answerKey] of Object.entries(similarQuestions)) {
+                if (lowerQuestion.includes(pattern)) {
+                    return knowledgeBase[answerKey];
+                }
+            }
+
+            // Если не нашли подходящий ответ
+            return `Интересный вопрос! Пока что у меня нет готового ответа на "${question}", но я постоянно учусь. Можешь спросить о:
+• Программировании (JavaScript, Python, React)
+• Кулинарии (рецепты блинов, омлета)
+• Животных (имена для котов)
+• Технике (сборка ПК)
+• Обучении (как учиться программированию)
+
+Или задай вопрос по-другому - я постараюсь помочь!`;
+        }
+
+        // Элементы DOM
+        const authModal = document.getElementById('auth-modal');
+        const app = document.getElementById('app');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const newChatBtn = document.getElementById('new-chat-btn');
+        const chatsList = document.getElementById('chats-list');
+        const messagesContainer = document.getElementById('messages-container');
+        const typingIndicator = document.getElementById('typing-indicator');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        const themeToggle = document.getElementById('theme-toggle');
+
+        let currentUser = null;
+        let currentChatId = null;
+        let chats = [];
+        let isLightTheme = false;
+
+        // Инициализация
+        function init() {
+            loadUserData();
+            setupEventListeners();
+        }
+
+        function loadUserData() {
+            const savedUser = localStorage.getItem('vairAI_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                authModal.style.display = 'none';
+                app.style.display = 'block';
+                loadChats();
+            }
+        }
+
+        function setupEventListeners() {
+            loginBtn.addEventListener('click', handleLogin);
+            newChatBtn.addEventListener('click', createNewChat);
+            messageForm.addEventListener('submit', handleMessageSubmit);
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            messageInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    messageForm.dispatchEvent(new Event('submit'));
+                }
+            });
+
+            messageInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        }
+
+        function handleLogin() {
+            const email = emailInput.value;
+            if (email) {
+                currentUser = { email, id: Date.now() };
+                localStorage.setItem('vairAI_user', JSON.stringify(currentUser));
+                authModal.style.display = 'none';
+                app.style.display = 'block';
+                createNewChat();
+            }
+        }
+
+        function createNewChat() {
+            const chatId = `chat_${Date.now()}`;
+            const newChat = {
+                id: chatId,
+                title: 'Новый чат',
+                messages: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            chats.unshift(newChat);
+            saveChats();
+            renderChatsList();
+            loadChat(chatId);
+        }
+
+        function loadChat(chatId) {
+            currentChatId = chatId;
+            const chat = chats.find(c => c.id === chatId);
+            if (chat) {
+                renderMessages(chat.messages);
+            }
+        }
+
+        function saveChats() {
+            if (currentUser) {
+                localStorage.setItem(`vairAI_chats_${currentUser.id}`, JSON.stringify(chats));
+            }
+        }
+
+        function loadChats() {
+            if (currentUser) {
+                const savedChats = localStorage.getItem(`vairAI_chats_${currentUser.id}`);
+                if (savedChats) {
+                    chats = JSON.parse(savedChats);
+                    renderChatsList();
+                    if (chats.length > 0) {
+                        loadChat(chats[0].id);
+                    }
+                }
+            }
+        }
+
+        function renderChatsList() {
+            chatsList.innerHTML = '';
+            chats.forEach(chat => {
+                const chatElement = document.createElement('div');
+                chatElement.className = `chat-item ${chat.id === currentChatId ? 'active' : ''}`;
+                chatElement.textContent = chat.title;
+                chatElement.onclick = () => loadChat(chat.id);
+                chatsList.appendChild(chatElement);
+            });
+        }
+
+        function renderMessages(messages) {
+            messagesContainer.innerHTML = '';
+            messages.forEach(message => {
+                addMessageToUI(message.sender, message.text, message.id);
+            });
+        }
+
+        function addMessageToUI(sender, text, messageId = null) {
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${sender === 'user' ? 'user-message' : 'ai-message glass'}`;
+            
+            const messageContent = `
+                <div class="message-text">${formatMessageText(text)}</div>
+                ${sender === 'ai' ? `
+                <div class="message-actions">
+                    <button class="action-btn like-btn" data-action="like" data-message-id="${messageId}">
+                        <i class="fas fa-thumbs-up"></i>
+                    </button>
+                    <button class="action-btn dislike-btn" data-action="dislike" data-message-id="${messageId}">
+                        <i class="fas fa-thumbs-down"></i>
+                    </button>
+                    <button class="action-btn copy-btn" data-action="copy" data-message-id="${messageId}">
+                        <i class="fas fa-copy"></i>
+                    </button>
+                </div>
+                ` : ''}
+            `;
+            
+            messageElement.innerHTML = messageContent;
+            messagesContainer.appendChild(messageElement);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Добавляем обработчики для кнопок
+            if (sender === 'ai') {
+                messageElement.querySelector('.copy-btn').onclick = (e) => {
+                    navigator.clipboard.writeText(text);
+                    e.target.innerHTML = '<i class="fas fa-check"></i>';
+                    setTimeout(() => {
+                        e.target.innerHTML = '<i class="fas fa-copy"></i>';
+                    }, 2000);
+                };
+            }
+        }
+
+        function formatMessageText(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        function handleMessageSubmit(e) {
+            e.preventDefault();
+            const messageText = messageInput.value.trim();
+            if (!messageText) return;
+
+            // Добавляем сообщение пользователя
+            const userMessageId = `msg_${Date.now()}`;
+            addMessageToChat('user', messageText, userMessageId);
+            messageInput.value = '';
+            messageInput.style.height = 'auto';
+
+            // Показываем индикатор набора
+            typingIndicator.style.display = 'block';
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            // Генерируем ОСМЫСЛЕННЫЙ ответ
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                const aiResponse = findBestAnswer(messageText);
+                const aiMessageId = `ai_${userMessageId}`;
+                addMessageToChat('ai', aiResponse, aiMessageId);
+            }, 1000 + Math.random() * 2000);
+        }
+
+        function addMessageToChat(sender, text, messageId) {
+            const chat = chats.find(c => c.id === currentChatId);
+            if (chat) {
+                const message = { sender, text, id: messageId, timestamp: new Date().toISOString() };
+                chat.messages.push(message);
+                
+                // Обновляем заголовок чата первым сообщением пользователя
+                if (sender === 'user' && chat.title === 'Новый чат') {
+                    chat.title = text.length > 30 ? text.substring(0, 30) + '...' : text;
+                    renderChatsList();
+                }
+                
+                saveChats();
+                addMessageToUI(sender, text, messageId);
+            }
+        }
+
+        function toggleTheme() {
+            isLightTheme = !isLightTheme;
+            document.body.classList.toggle('light-theme', isLightTheme);
+            themeToggle.innerHTML = isLightTheme ? 
+                '<i class="fas fa-moon"></i>' : 
+                '<i class="fas fa-sun"></i>';
+        }
+
+        // Запуск приложения
+        init();
+    </script>
+</body>
+</html>
